@@ -53,10 +53,6 @@ function App() {
           ))}
         </nav>
 
-        <div className="sidebar-footer">
-          <span className="chip">No Login Mode</span>
-          <span className="chip subtle">Mini Project Ready</span>
-        </div>
       </aside>
 
       <div className="workspace">
