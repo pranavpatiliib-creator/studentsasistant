@@ -1,0 +1,415 @@
+{
+  "info": {
+    "name": "Student Tools Assistant API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for AI-Powered Student Tools Assistant"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Root",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/health"
+          }
+        },
+        {
+          "name": "API Root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Tool Runner",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/documents/tool/word-to-pdf"
+          }
+        },
+        {
+          "name": "Get Document Job",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/documents/jobs/{{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "item": [
+        {
+          "name": "Create Folder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Physics Unit 1\",\n  \"subject\": \"Physics\",\n  \"description\": \"Wave optics notes\"\n}"
+            },
+            "url": "{{baseUrl}}/notes/folders"
+          }
+        },
+        {
+          "name": "List Folders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes/folders"
+          }
+        },
+        {
+          "name": "Upload Note",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "title",
+                  "value": "Chapter 1"
+                },
+                {
+                  "key": "subject",
+                  "value": "Physics"
+                },
+                {
+                  "key": "folder",
+                  "value": "Physics Unit 1"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/notes/upload"
+          }
+        },
+        {
+          "name": "List Notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes"
+          }
+        },
+        {
+          "name": "Search Notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes/search?q=physics"
+          }
+        },
+        {
+          "name": "Download Note",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes/download/{{noteId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Notes",
+      "item": [
+        {
+          "name": "Generate Notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Thermodynamics First Law\",\n  \"subject\": \"Mechanical Engineering\",\n  \"language\": \"en\",\n  \"examFocus\": \"Semester 4 Exam\"\n}"
+            },
+            "url": "{{baseUrl}}/ai-notes/generate"
+          }
+        },
+        {
+          "name": "List Generated Notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ai-notes"
+          }
+        },
+        {
+          "name": "Export Generated Note",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ai-notes/export/{{generatedNoteId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "item": [
+        {
+          "name": "Solve Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Explain Kirchhoff's current law with one example.\",\n  \"subject\": \"Basic Electronics\",\n  \"questionType\": \"theory\",\n  \"language\": \"en\",\n  \"format\": \"detailed\"\n}"
+            },
+            "url": "{{baseUrl}}/assignments/solve"
+          }
+        },
+        {
+          "name": "List Solutions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments"
+          }
+        },
+        {
+          "name": "Download Solution",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments/download/{{solutionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reminders",
+      "item": [
+        {
+          "name": "Create Reminder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Submit DBMS assignment\",\n  \"subject\": \"DBMS\",\n  \"dueDate\": \"2026-03-05T10:00:00.000Z\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/reminders"
+          }
+        },
+        {
+          "name": "List Reminders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reminders"
+          }
+        },
+        {
+          "name": "Update Reminder Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": "{{baseUrl}}/reminders/{{reminderId}}/status"
+          }
+        },
+        {
+          "name": "Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reminders/{{reminderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exam Planner",
+      "item": [
+        {
+          "name": "Create Exam Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examName\": \"Midterm 1\",\n  \"subject\": \"Mathematics\",\n  \"examDate\": \"2026-03-20T09:00:00.000Z\",\n  \"alertOffsetHours\": 24,\n  \"revisionTasks\": [{\n    \"date\": \"2026-03-18T09:00:00.000Z\",\n    \"topic\": \"Solve previous-year papers\",\n    \"status\": \"pending\"\n  }]\n}"
+            },
+            "url": "{{baseUrl}}/exam-plans"
+          }
+        },
+        {
+          "name": "List Exam Plans",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/exam-plans"
+          }
+        },
+        {
+          "name": "Update Revision Task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            },
+            "url": "{{baseUrl}}/exam-plans/{{planId}}/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Delete Exam Plan",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/exam-plans/{{planId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Calculator",
+      "item": [
+        {
+          "name": "Evaluate Expression",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expression\": \"sin(30) + log(100) + sqrt(16)\"\n}"
+            },
+            "url": "{{baseUrl}}/calculator"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resume",
+      "item": [
+        {
+          "name": "Create Resume Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Pranav Patil\",\n  \"email\": \"pranav@example.com\",\n  \"phone\": \"9999999999\",\n  \"summary\": \"Final-year student interested in AI and web development\",\n  \"skills\": [\"JavaScript\", \"Node.js\", \"React\"],\n  \"education\": [],\n  \"projects\": [],\n  \"template\": \"modern\"\n}"
+            },
+            "url": "{{baseUrl}}/resumes"
+          }
+        },
+        {
+          "name": "List Resume Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resumes"
+          }
+        },
+        {
+          "name": "Export Resume PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resumes/export/{{resumeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plagiarism",
+      "item": [
+        {
+          "name": "Check Plagiarism",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Data structures like arrays linked lists stacks and queues are core to algorithm design.\"\n}"
+            },
+            "url": "{{baseUrl}}/plagiarism/check"
+          }
+        },
+        {
+          "name": "List Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plagiarism"
+          }
+        },
+        {
+          "name": "Download Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plagiarism/download/{{reportId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

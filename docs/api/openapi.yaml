@@ -1,0 +1,874 @@
+openapi: 3.0.3
+info:
+  title: Student Tools Assistant API
+  version: 1.0.0
+  description: API for AI-Powered Student Tools Assistant (no login system)
+servers:
+  - url: http://localhost:5000
+    description: Local server
+  - url: http://localhost:5000/api
+    description: Local API base
+
+tags:
+  - name: Root
+  - name: Documents
+  - name: Notes
+  - name: AI Notes
+  - name: Assignments
+  - name: Reminders
+  - name: Exam Planner
+  - name: Calculator
+  - name: Resume
+  - name: Plagiarism
+
+paths:
+  /health:
+    get:
+      tags: [Root]
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /api:
+    get:
+      tags: [Root]
+      summary: API root info
+      responses:
+        '200':
+          description: Root metadata
+
+  /api/documents/tool/{tool}:
+    post:
+      tags: [Documents]
+      summary: Run document or PDF tool
+      parameters:
+        - in: path
+          name: tool
+          required: true
+          schema:
+            type: string
+            enum: [word-to-pdf, pdf-to-word, excel-to-pdf, ppt-to-pdf, image-to-pdf, compress, merge, split, lock, unlock]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Job completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentToolResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/documents/jobs/{id}:
+    get:
+      tags: [Documents]
+      summary: Get document job status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentJob'
+
+  /api/notes/folders:
+    post:
+      tags: [Notes]
+      summary: Create notes folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteFolderInput'
+      responses:
+        '201':
+          description: Folder created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoteFolder'
+    get:
+      tags: [Notes]
+      summary: List note folders
+      responses:
+        '200':
+          description: Folder list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NoteFolder'
+
+  /api/notes/upload:
+    post:
+      tags: [Notes]
+      summary: Upload note file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, subject]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                title:
+                  type: string
+                subject:
+                  type: string
+                folder:
+                  type: string
+                tags:
+                  type: string
+      responses:
+        '201':
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+
+  /api/notes:
+    get:
+      tags: [Notes]
+      summary: List notes
+      parameters:
+        - in: query
+          name: subject
+          schema:
+            type: string
+        - in: query
+          name: folder
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+
+  /api/notes/search:
+    get:
+      tags: [Notes]
+      summary: Search notes
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search result list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+
+  /api/notes/download/{id}:
+    get:
+      tags: [Notes]
+      summary: Download note file
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File stream
+
+  /api/ai-notes/generate:
+    post:
+      tags: [AI Notes]
+      summary: Generate AI notes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateNoteInput'
+      responses:
+        '201':
+          description: Generated note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedNote'
+
+  /api/ai-notes:
+    get:
+      tags: [AI Notes]
+      summary: List generated notes
+      responses:
+        '200':
+          description: Generated notes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GeneratedNote'
+
+  /api/ai-notes/export/{id}:
+    get:
+      tags: [AI Notes]
+      summary: Export generated note as PDF
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File stream
+
+  /api/assignments/solve:
+    post:
+      tags: [Assignments]
+      summary: Solve assignment question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '201':
+          description: Solution generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSolution'
+
+  /api/assignments:
+    get:
+      tags: [Assignments]
+      summary: List assignment solutions
+      responses:
+        '200':
+          description: Solution list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssignmentSolution'
+
+  /api/assignments/download/{id}:
+    get:
+      tags: [Assignments]
+      summary: Download assignment solution
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File stream
+
+  /api/reminders:
+    post:
+      tags: [Reminders]
+      summary: Create reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderInput'
+      responses:
+        '201':
+          description: Reminder created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+    get:
+      tags: [Reminders]
+      summary: List reminders
+      responses:
+        '200':
+          description: Reminder list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+
+  /api/reminders/{id}/status:
+    patch:
+      tags: [Reminders]
+      summary: Update reminder status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, in-progress, completed]
+      responses:
+        '200':
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+
+  /api/reminders/{id}:
+    delete:
+      tags: [Reminders]
+      summary: Delete reminder
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deletion confirmation
+
+  /api/exam-plans:
+    post:
+      tags: [Exam Planner]
+      summary: Create exam plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamPlanInput'
+      responses:
+        '201':
+          description: Exam plan created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamPlan'
+    get:
+      tags: [Exam Planner]
+      summary: List exam plans
+      responses:
+        '200':
+          description: Exam plans list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamPlan'
+
+  /api/exam-plans/{planId}/tasks/{taskId}:
+    patch:
+      tags: [Exam Planner]
+      summary: Update revision task status
+      parameters:
+        - in: path
+          name: planId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, done]
+      responses:
+        '200':
+          description: Updated exam plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamPlan'
+
+  /api/exam-plans/{id}:
+    delete:
+      tags: [Exam Planner]
+      summary: Delete exam plan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deletion confirmation
+
+  /api/calculator:
+    post:
+      tags: [Calculator]
+      summary: Evaluate expression
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expression]
+              properties:
+                expression:
+                  type: string
+                  example: sin(30) + log(100)
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  expression:
+                    type: string
+                  result:
+                    type: number
+
+  /api/resumes:
+    post:
+      tags: [Resume]
+      summary: Create resume profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResumeProfileInput'
+      responses:
+        '201':
+          description: Resume profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeProfile'
+    get:
+      tags: [Resume]
+      summary: List resume profiles
+      responses:
+        '200':
+          description: Resume profiles list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResumeProfile'
+
+  /api/resumes/export/{id}:
+    get:
+      tags: [Resume]
+      summary: Export resume as PDF
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File stream
+
+  /api/plagiarism/check:
+    post:
+      tags: [Plagiarism]
+      summary: Check plagiarism for text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+      responses:
+        '201':
+          description: Report generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlagiarismReport'
+
+  /api/plagiarism:
+    get:
+      tags: [Plagiarism]
+      summary: List plagiarism reports
+      responses:
+        '200':
+          description: Report list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlagiarismReport'
+
+  /api/plagiarism/download/{id}:
+    get:
+      tags: [Plagiarism]
+      summary: Download plagiarism report
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File stream
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        stack:
+          type: string
+
+    DocumentJob:
+      type: object
+      properties:
+        _id:
+          type: string
+        tool:
+          type: string
+        inputFiles:
+          type: array
+          items:
+            type: string
+        outputFile:
+          type: string
+        status:
+          type: string
+          enum: [queued, processing, completed, failed]
+        error:
+          type: string
+
+    DocumentToolResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        job:
+          $ref: '#/components/schemas/DocumentJob'
+        output:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+
+    NoteFolderInput:
+      type: object
+      required: [name, subject]
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+
+    NoteFolder:
+      allOf:
+        - $ref: '#/components/schemas/NoteFolderInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+
+    Note:
+      type: object
+      properties:
+        _id:
+          type: string
+        title:
+          type: string
+        subject:
+          type: string
+        folder:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        filePath:
+          type: string
+        originalName:
+          type: string
+        mimeType:
+          type: string
+        storageType:
+          type: string
+          enum: [local, cloud]
+
+    GenerateNoteInput:
+      type: object
+      required: [topic, subject]
+      properties:
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+          enum: [en, mr]
+          default: en
+        examFocus:
+          type: string
+
+    GeneratedNote:
+      type: object
+      properties:
+        _id:
+          type: string
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+          enum: [en, mr]
+        examFocus:
+          type: string
+        content:
+          type: string
+        pdfPath:
+          type: string
+
+    AssignmentInput:
+      type: object
+      required: [question, subject, questionType]
+      properties:
+        question:
+          type: string
+        subject:
+          type: string
+        questionType:
+          type: string
+          enum: [theory, numerical, programming]
+        language:
+          type: string
+          enum: [en, mr]
+          default: en
+        format:
+          type: string
+          enum: [short, detailed]
+          default: detailed
+
+    AssignmentSolution:
+      type: object
+      properties:
+        _id:
+          type: string
+        question:
+          type: string
+        subject:
+          type: string
+        questionType:
+          type: string
+        language:
+          type: string
+        format:
+          type: string
+        solution:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        disclaimer:
+          type: string
+
+    ReminderInput:
+      type: object
+      required: [title, dueDate]
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        notifyAt:
+          type: string
+          format: date-time
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    Reminder:
+      allOf:
+        - $ref: '#/components/schemas/ReminderInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+            status:
+              type: string
+              enum: [pending, in-progress, completed]
+
+    RevisionTask:
+      type: object
+      properties:
+        _id:
+          type: string
+        date:
+          type: string
+          format: date-time
+        topic:
+          type: string
+        status:
+          type: string
+          enum: [pending, done]
+
+    ExamPlanInput:
+      type: object
+      required: [examName, subject, examDate]
+      properties:
+        examName:
+          type: string
+        subject:
+          type: string
+        examDate:
+          type: string
+          format: date-time
+        alertOffsetHours:
+          type: number
+        revisionTasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevisionTask'
+
+    ExamPlan:
+      allOf:
+        - $ref: '#/components/schemas/ExamPlanInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+
+    ResumeProfileInput:
+      type: object
+      required: [fullName, email, phone]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        summary:
+          type: string
+        education:
+          type: array
+          items:
+            type: object
+        skills:
+          type: array
+          items:
+            type: string
+        projects:
+          type: array
+          items:
+            type: object
+        template:
+          type: string
+          enum: [classic, modern, minimal]
+
+    ResumeProfile:
+      allOf:
+        - $ref: '#/components/schemas/ResumeProfileInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+            pdfPath:
+              type: string
+
+    PlagiarismMatch:
+      type: object
+      properties:
+        source:
+          type: string
+        matchedText:
+          type: string
+        startIndex:
+          type: integer
+        endIndex:
+          type: integer
+
+    PlagiarismReport:
+      type: object
+      properties:
+        _id:
+          type: string
+        inputText:
+          type: string
+        similarityPercent:
+          type: number
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlagiarismMatch'
+        reportPath:
+          type: string

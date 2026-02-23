@@ -1,0 +1,11 @@
+# Student Tools Assistant - Monorepo
+
+node_modules/
+.env
+client/node_modules/
+client/dist/
+server/node_modules/
+server/uploads/*
+!server/uploads/.gitkeep
+.DS_Store
+npm-debug.log*
